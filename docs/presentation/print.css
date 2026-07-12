@@ -1,0 +1,351 @@
+/* Print-optimized presentation styles — A4 landscape slides */
+
+@page {
+  size: A4 landscape;
+  margin: 14mm 16mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  color: #1a1f2e;
+  background: #ffffff;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+/* Screen layout — constrain width and add side margins */
+@media screen {
+  body {
+    background: #e8edf3;
+    padding: 28px 0 40px;
+  }
+
+  .deck {
+    width: min(1122px, calc(100vw - 64px));
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .slide {
+    background: #ffffff;
+    padding: 36px 44px;
+    margin-bottom: 28px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+    min-height: auto;
+    max-width: 100%;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .deck {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .slide {
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.slide {
+  page-break-after: always;
+  break-after: page;
+  min-height: 178mm;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.slide:last-child {
+  page-break-after: auto;
+}
+
+.slide-header {
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 6mm;
+  margin-bottom: 6mm;
+}
+
+.slide-kicker {
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin: 0 0 2mm;
+}
+
+.slide-title {
+  font-size: 22pt;
+  font-weight: 700;
+  margin: 0;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.slide-subtitle {
+  font-size: 12pt;
+  color: #475569;
+  margin: 3mm 0 0;
+}
+
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.slide-footer {
+  margin-top: auto;
+  padding-top: 4mm;
+  border-top: 1px solid #e2e8f0;
+  font-size: 8.5pt;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+}
+
+ul, ol {
+  margin: 2mm 0;
+  padding-left: 6mm;
+}
+
+li {
+  margin-bottom: 1.5mm;
+}
+
+p {
+  margin: 2mm 0;
+}
+
+strong {
+  color: #0f172a;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  margin: 3mm 0;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 2.5mm 3mm;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #334155;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  align-items: start;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm;
+}
+
+.stat-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 4mm;
+}
+
+.stat-card h3 {
+  margin: 0 0 2mm;
+  font-size: 10pt;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-card p {
+  margin: 0;
+  font-size: 11pt;
+}
+
+.diagram-frame {
+  width: 100%;
+  margin: 3mm 0;
+  padding: 4mm;
+  background: #fafbfc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  page-break-inside: avoid;
+}
+
+.diagram-frame img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 95mm;
+  object-fit: contain;
+}
+
+.diagram-frame.tall img {
+  max-height: 110mm;
+}
+
+.diagram-frame.wide img {
+  max-height: 85mm;
+  width: 100%;
+}
+
+.image-frame {
+  width: 100%;
+  margin: 3mm 0;
+  padding: 3mm;
+  background: #0d0f12;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.image-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100mm;
+  object-fit: contain;
+  object-position: top center;
+}
+
+.image-caption {
+  font-size: 9pt;
+  color: #64748b;
+  text-align: center;
+  margin-top: 2mm;
+  font-style: italic;
+}
+
+.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  padding: 4mm;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+}
+
+.json-block {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-family: ui-monospace, monospace;
+  font-size: 9pt;
+  padding: 4mm;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  page-break-inside: avoid;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3mm;
+  margin: 3mm 0;
+}
+
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 1.5mm 3mm;
+  border-radius: 999px;
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+}
+
+.checklist li::before {
+  content: "✓ ";
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.title-slide {
+  justify-content: center;
+  text-align: center;
+}
+
+.title-slide .slide-title {
+  font-size: 32pt;
+  margin-bottom: 4mm;
+}
+
+.title-slide .slide-subtitle {
+  font-size: 14pt;
+  max-width: 180mm;
+  margin: 0 auto 8mm;
+}
+
+.title-meta {
+  font-size: 10pt;
+  color: #64748b;
+}
+
+.highlight-box {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  padding: 3mm 4mm;
+  margin: 3mm 0;
+  font-size: 10pt;
+}
+
+.compact-table {
+  font-size: 9pt;
+}
+
+.compact-table th,
+.compact-table td {
+  padding: 2mm 2.5mm;
+}
+
+.done-badge {
+  color: #16a34a;
+  font-weight: 600;
+  font-size: 8.5pt;
+}

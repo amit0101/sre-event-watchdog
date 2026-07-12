@@ -1,0 +1,24 @@
+%%{init: {'theme': 'neutral', 'flowchart': {'nodeSpacing': 40, 'rankSpacing': 50, 'padding': 16, 'useMaxWidth': false}, 'themeVariables': {'fontSize': '15px'}}}%%
+flowchart TB
+    subgraph api ["API Layer"]
+        ingest["/logs/ingest"]
+        metrics["/metrics"]
+        analyze["/analyze"]
+        alerts_api["/alerts"]
+    end
+    subgraph services ["Services"]
+        ingestion["Ingestion"]
+        detection["Detection"]
+        ai["AI + Cache"]
+        alerting["Webhook"]
+    end
+    subgraph data ["Data"]
+        sqlite[("SQLite / Postgres")]
+        alembic["Alembic"]
+    end
+    subgraph ui ["Dashboard"]
+        ops["Ops View"]
+        classic["Classic View"]
+    end
+    api --> services --> data
+    api --> ui

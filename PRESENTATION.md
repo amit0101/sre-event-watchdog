@@ -6,6 +6,8 @@
 **Date:** 2026-07-12  
 **Session time:** ~2 hours (MVP → enhancements → refinements)
 
+**Print-ready PDF:** [`docs/presentation/SRE_Event_Watchdog_Presentation.pdf`](docs/presentation/SRE_Event_Watchdog_Presentation.pdf) — diagrams pre-rendered and screenshots sized for A4 landscape. Rebuild with `python scripts/build_presentation.py` (see [`SUBMISSION.md`](SUBMISSION.md)).
+
 ---
 
 ## Slide 1 — Title
@@ -38,20 +40,7 @@ Microservice architectures generate **high-volume, heterogeneous logs**.
 
 ## Slide 3 — Solution Overview
 
-```mermaid
-flowchart LR
-    logs[Log Generator / App] -->|JSONL| ingest[POST /logs/ingest]
-    ingest --> db[(log_events)]
-    db --> metrics[Metrics + Baselines]
-    metrics --> rules[Per-service EWMA Rules]
-    rules -->|spike| ai[OpenAI JSON Analysis]
-    rules -->|acute| fast[Fast Path 60s]
-    ai --> alerts[(alerts)]
-    fast --> alerts
-    alerts --> webhook[Webhook + Slack]
-    db --> dash[Ops Dashboard]
-    alerts --> dash
-```
+![End-to-end data flow: ingest → detect → alert → dashboard](docs/presentation/assets/solution-overview.png)
 
 **Hybrid detection:** rules catch spikes fast; LLM explains *why*; fast path handles acute bursts without API latency.
 
@@ -59,31 +48,7 @@ flowchart LR
 
 ## Slide 4 — Architecture (Layers)
 
-```mermaid
-flowchart TB
-    subgraph api [API Layer]
-        ingest[/logs/ingest/]
-        metrics[/metrics/*/]
-        analyze[/analyze/]
-        alerts[/alerts/*/]
-    end
-    subgraph services [Services]
-        ingestion[Ingestion + Templates]
-        detection[Detection + Correlation]
-        ai[AI Analyzer + Cache]
-        alerting[Webhook + Retry]
-    end
-    subgraph data [Data]
-        sqlite[(SQLite / Postgres)]
-        alembic[Alembic Migrations]
-    end
-    subgraph ui [Dashboard]
-        ops[Ops View default]
-        classic[Classic View]
-    end
-    api --> services --> data
-    api --> ui
-```
+![Layered architecture: API → services → data + dashboard](docs/presentation/assets/architecture-layers.png)
 
 | Layer | Tech |
 |-------|------|
@@ -97,28 +62,7 @@ flowchart TB
 
 ## Slide 5 — Detection Pipeline
 
-```mermaid
-sequenceDiagram
-    participant L as Logs
-    participant I as Ingest
-    participant D as Detection
-    participant T as Trends
-    participant C as Correlation
-    participant A as OpenAI
-    participant W as Webhook
-
-    L->>I: JSONL batch
-    I->>I: Normalize → template_id
-    I->>D: Rule evaluation (5m window)
-    D->>T: Record window_history
-    alt Per-service spike
-        D->>C: Find correlated services
-        C->>A: Aggregated context only
-        A-->>D: is_anomaly, severity, cause
-        D->>W: Alert + dedup + Slack blocks
-    end
-    Note over D: Parallel: Fast path every 18s (60s window, no AI)
-```
+![Sequence: ingest → detect → correlate → AI → webhook](docs/presentation/assets/detection-pipeline.png)
 
 **Phases delivered (0–9):** schema, EWMA baselines, trends, template clustering, correlation, fast path, latency features, ensemble/disagreement, feedback loop, cost guardrails.
 
@@ -163,14 +107,7 @@ sequenceDiagram
 
 ## Slide 8 — Alert Lifecycle & Webhooks
 
-```mermaid
-stateDiagram-v2
-    [*] --> open: Spike detected
-    open --> ack: PATCH /alerts/id/ack
-    ack --> resolved: PATCH /alerts/id/resolution
-    open --> resolved: Direct resolution
-    resolved --> [*]
-```
+![Alert states: open → ack → resolved](docs/presentation/assets/alert-lifecycle.png)
 
 - **Dedup:** SHA-256 fingerprint (window + services + top template)
 - **Webhook:** Slack Block Kit for `hooks.slack.com`, 3× retry with backoff
@@ -186,7 +123,7 @@ Monitoring-platform design principles:
 - Monospace metrics, panel layout, filter chips
 - Chart filters: time range, log level, service, count vs rate
 
-![Ops Dashboard — critical health, error spike, alerts with ack actions](docs/screenshots/ops-dashboard.png)
+![Ops Dashboard — critical health, error spike, alerts with ack actions](docs/screenshots/ops-dashboard-full.png)
 
 **Features:** ingest/analyze actions, service table (click to filter), alert ack/resolve, 7-day quality panel.
 
@@ -196,7 +133,7 @@ Monitoring-platform design principles:
 
 Original card-based layout preserved via **Ops ↔ Classic** toggle (preference saved in browser).
 
-![Classic Dashboard — health score, trend chart, alert list](docs/screenshots/classic-dashboard.png)
+![Classic Dashboard — health score, trend chart, alert list](docs/screenshots/classic-dashboard-full.png)
 
 ---
 
@@ -252,21 +189,40 @@ pytest -v   # all green
 
 ---
 
-## Slide 14 — Production Upgrade Path
+## Slide 14 — Production & Cloud
 
-| Area | Path |
-|------|------|
-| Database | `DATABASE_URL=postgresql+psycopg://...` (one env change) |
-| Webhooks | `WEBHOOK_URL` → Slack / PagerDuty |
-| Auth | `INGEST_API_KEY` header (optional) |
-| Scheduler | APScheduler: analyze 5m + fast path 18s + baselines 60s |
-| Packaging | Docker + CI (deferred) |
+| Area | MVP (shipped) | Production path |
+|------|---------------|-----------------|
+| Database | SQLite via SQLAlchemy | `DATABASE_URL` → Postgres (one env change) |
+| Migrations | Alembic versioned | Connection pooling, read replicas |
+| Auth | Optional `INGEST_API_KEY` | OAuth2/OIDC + secrets manager |
+| Deploy | Local uvicorn | Docker + CI/CD + IaC |
 
 **Cloud confirmation:** No project-specific cloud resources provisioned; local SQLite + OpenAI API only.
 
 ---
 
-## Slide 15 — Results & Deliverables
+## Slide 15 — Next Steps (Production Readiness)
+
+**Already in MVP** (not repeated below): pydantic-settings, `/health` + `/ready`, DB indexes, LLM timeout/retry/fallback on aggregates, analysis cache, alert dedup + `open`→`ack`→`resolved` lifecycle, webhook retry + Slack Block Kit, optional ingest auth, 62 pytest cases.
+
+| Area | What to build next |
+|------|-------------------|
+| **Observability** | Structured JSON logs + per-request correlation IDs; Prometheus `/metrics`; OpenTelemetry traces |
+| **API robustness** | `/api/v1` prefix, consistent error schema, rate limiting on ingest, pagination limits |
+| **Reliability** | Idempotent ingest, malformed-line quarantine, circuit breakers, backpressure on ingest |
+| **Security** | OAuth2/OIDC + JWT, RBAC, audit logging, PII redaction policy |
+| **CI/CD** | GitHub Actions (ruff + mypy + pytest), Dockerfile + docker-compose |
+| **Scalability** | Queue/stream ingest (Kafka/Redis) + workers; time-series store (TimescaleDB/ClickHouse) |
+| **Alerting** | Cooldown windows, severity-based routing, multi-channel (PagerDuty/email) |
+| **Retention** | Rollups, TTL, archival tiers (hot → warm → cold) |
+| **GenAI cost** | Track LLM cost/latency as first-class metrics |
+
+**Interview one-liner:** *"MVP runs on SQLite, but production Postgres is a config change — and the LLM is treated as an unreliable dependency with rule-based fallback."*
+
+---
+
+## Slide 16 — Results & Deliverables
 
 ### Built in ~2 hours
 
@@ -275,44 +231,14 @@ pytest -v   # all green
 - [x] Refinement sprint (dedup, scheduler, Ops dashboard, ack, webhook hardening)
 - [x] `prompts.md` audit log
 - [x] Public GitHub repo
-- [x] This presentation deck + screenshots
-
-### Next (optional)
-
-- Postgres smoke test, Docker/CI
-- PagerDuty integration, multi-tenant auth
-- Drain3 template clustering
+- [x] This presentation deck + PDF
 
 ---
 
 ## Appendix — Data Model (Simplified)
 
-```mermaid
-erDiagram
-    log_events ||--o{ log_templates : template_id
-    log_events }o--|| service_baselines : service
-    alerts }o--|| window_history : context
-    log_events {
-        int id
-        datetime timestamp
-        string level
-        string service
-        string message
-        string template_id
-    }
-    alerts {
-        int id
-        string severity
-        string status
-        string dedup_key
-        string resolution
-    }
-    service_baselines {
-        string service
-        float error_rate_ewma
-    }
-```
+![Simplified data model](docs/presentation/assets/data-model.png)
 
 ---
 
-*End of deck — export to PDF/PPT via Marp, Slidev, or paste sections into Google Slides.*
+*End of deck — this file is the editable source; the print-ready PDF is generated from `scripts/build_presentation.py`.*

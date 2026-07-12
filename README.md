@@ -185,8 +185,35 @@ sample_logs.jsonl      # sample data
 DEVELOPMENT_PLAN.md    # build progress tracker
 DETECTION_ENHANCEMENTS.md  # statistical detection phases 0–9
 DECK_OUTLINE.md        # presentation outline
+PRESENTATION.md        # submission deck (Markdown source)
+docs/presentation/     # print-ready PDF + rendered diagram assets
 prompts.md             # prompt audit log
 ```
+
+## Presentation
+
+- **Markdown:** [`PRESENTATION.md`](PRESENTATION.md)
+- **PDF (print-ready):** [`docs/presentation/SRE_Event_Watchdog_Presentation.pdf`](docs/presentation/SRE_Event_Watchdog_Presentation.pdf)
+
+Regenerate with `python scripts/build_presentation.py` (see [`SUBMISSION.md`](SUBMISSION.md) for options).
+
+## Production Readiness
+
+The MVP ships a working end-to-end watchdog. Production would close these gaps (full detail in deck Slide 15):
+
+| Area | MVP (shipped) | Production path |
+|------|---------------|-----------------|
+| Database | SQLite, swappable via `DATABASE_URL` | Postgres + connection pooling |
+| Migrations | Alembic versioned | Read replicas, time-partitioned events |
+| Ingest | Batch POST | Queue/stream (Kafka/Redis) + workers |
+| Detection | Rules + LLM on aggregates | Streaming aggregates or time-series DB |
+| Auth | Optional `INGEST_API_KEY` | OAuth2/OIDC, secrets manager |
+| Alerts | Dedup, lifecycle, webhook retry | Cooldowns, severity routing, multi-channel |
+| Observability | `/health`, `/ready` | Structured JSON logs, request IDs, Prometheus, traces |
+| CI/CD | Local pytest | GitHub Actions, Dockerfile, docker-compose |
+| Retention | Keep all events | Rollups, TTL, archival tiers |
+
+**Already covered:** pydantic-settings, DB indexes, LLM timeout/retry/fallback, analysis cache, alert dedup + `open`→`ack`→`resolved`, Slack Block Kit, 62 pytest cases.
 
 ## License
 

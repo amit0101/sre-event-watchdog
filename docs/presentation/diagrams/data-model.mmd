@@ -1,0 +1,24 @@
+%%{init: {'theme': 'neutral', 'er': {'useMaxWidth': false}, 'themeVariables': {'fontSize': '14px'}}}%%
+erDiagram
+    log_events ||--o{ log_templates : template_id
+    log_events }o--|| service_baselines : service
+    alerts }o--|| window_history : context
+    log_events {
+        int id
+        datetime timestamp
+        string level
+        string service
+        string message
+        string template_id
+    }
+    alerts {
+        int id
+        string severity
+        string status
+        string dedup_key
+        string resolution
+    }
+    service_baselines {
+        string service
+        float error_rate_ewma
+    }

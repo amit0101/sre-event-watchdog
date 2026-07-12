@@ -6,7 +6,8 @@
 |------|--------|----------|
 | Public GitHub repository | See repo URL below | All source in repo root |
 | `prompts.md` audit log | Complete | [`prompts.md`](prompts.md) |
-| Presentation deck | Complete | [`PRESENTATION.md`](PRESENTATION.md) |
+| Presentation deck (Markdown) | Complete | [`PRESENTATION.md`](PRESENTATION.md) |
+| Presentation deck (PDF) | Complete | [`docs/presentation/SRE_Event_Watchdog_Presentation.pdf`](docs/presentation/SRE_Event_Watchdog_Presentation.pdf) |
 | Cloud resources decommissioned | Confirmed | See below |
 
 ---
@@ -39,12 +40,29 @@ Full prompt history maintained in [`prompts.md`](prompts.md) (Turns 1–12), inc
 
 ## Presentation
 
-Markdown deck with architecture diagrams and dashboard screenshots: [`PRESENTATION.md`](PRESENTATION.md)
+| Format | File | Notes |
+|--------|------|-------|
+| Markdown (source) | [`PRESENTATION.md`](PRESENTATION.md) | Editable deck with pre-rendered diagram images |
+| PDF (print-ready) | [`docs/presentation/SRE_Event_Watchdog_Presentation.pdf`](docs/presentation/SRE_Event_Watchdog_Presentation.pdf) | A4 landscape; pre-rendered diagrams, fitted screenshots |
+| HTML (intermediate) | [`docs/presentation/deck.html`](docs/presentation/deck.html) | Used by the PDF export pipeline |
+
+**Rebuild PDF** (requires Node.js for mermaid-cli; Playwright for PDF + optional screenshots):
+
+```bash
+source .venv/bin/activate
+pip install playwright && playwright install chromium
+# With API running on :8001 for fresh dashboard captures:
+python scripts/build_presentation.py --capture-screenshots --base-url http://127.0.0.1:8001
+# Or diagrams + PDF only (uses existing screenshots):
+python scripts/build_presentation.py
+```
 
 Screenshots (1440×900 @2x):
 
-- [`docs/screenshots/ops-dashboard.png`](docs/screenshots/ops-dashboard.png) — Ops view (default)
-- [`docs/screenshots/classic-dashboard.png`](docs/screenshots/classic-dashboard.png) — Classic view
+- [`docs/screenshots/ops-dashboard-full.png`](docs/screenshots/ops-dashboard-full.png) — Ops view (PDF)
+- [`docs/screenshots/classic-dashboard-full.png`](docs/screenshots/classic-dashboard-full.png) — Classic view (PDF)
+- [`docs/screenshots/ops-dashboard.png`](docs/screenshots/ops-dashboard.png) — Ops view (earlier capture)
+- [`docs/screenshots/classic-dashboard.png`](docs/screenshots/classic-dashboard.png) — Classic view (earlier capture)
 
 ---
 

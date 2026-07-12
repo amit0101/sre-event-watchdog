@@ -1,0 +1,19 @@
+%%{init: {'theme': 'neutral', 'sequence': {'useMaxWidth': false, 'wrap': true, 'width': 180}, 'themeVariables': {'fontSize': '14px'}}}%%
+sequenceDiagram
+    participant L as Logs
+    participant I as Ingest
+    participant D as Detection
+    participant T as Trends
+    participant C as Correlation
+    participant A as OpenAI
+    participant W as Webhook
+    L->>I: JSONL batch
+    I->>I: template_id
+    I->>D: 5m window
+    D->>T: window_history
+    alt spike
+        D->>C: correlated svcs
+        C->>A: agg context
+        A-->>D: JSON result
+        D->>W: alert + dedup
+    end

@@ -1,0 +1,13 @@
+%%{init: {'theme': 'neutral', 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 16, 'useMaxWidth': false}, 'themeVariables': {'fontSize': '16px'}}}%%
+flowchart LR
+    logs["Log Generator"] -->|JSONL| ingest["POST /logs/ingest"]
+    ingest --> db[("log_events")]
+    db --> metrics["Metrics + Baselines"]
+    metrics --> rules["EWMA Rules"]
+    rules -->|spike| ai["OpenAI Analysis"]
+    rules -->|acute| fast["Fast Path 60s"]
+    ai --> alerts[("alerts")]
+    fast --> alerts
+    alerts --> webhook["Webhook"]
+    db --> dash["Ops Dashboard"]
+    alerts --> dash

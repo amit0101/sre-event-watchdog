@@ -1,0 +1,7 @@
+%%{init: {'theme': 'neutral', 'state': {'nodeSpacing': 50, 'rankSpacing': 60}, 'themeVariables': {'fontSize': '16px'}}}%%
+stateDiagram-v2
+    [*] --> open: Spike detected
+    open --> ack: PATCH ack
+    ack --> resolved: PATCH resolution
+    open --> resolved: Direct resolve
+    resolved --> [*]
