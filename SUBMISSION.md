@@ -13,12 +13,12 @@
 
 ## Repository
 
-**GitHub:** _Set after push — see commit step output_
+**GitHub:** https://github.com/amit0101/sre-event-watchdog
 
 Clone and run:
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/amit0101/sre-event-watchdog
 cd sre-event-watchdog
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
