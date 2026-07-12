@@ -1,5 +1,26 @@
 # Prompt Audit Log
 
+## Elapsed Time Log
+
+| Milestone | Elapsed (from session start) |
+|-----------|------------------------------|
+| Session start (Turn 1) | 0m |
+| Step 1 scaffold | ~16m |
+| MVP complete (Steps 2–8) | ~1h 5m |
+| Refinement sprint (v0.2.0) | ~1h 15m |
+| Phases 0–1 (detection enhancements) | ~1h 20m |
+| Phases 2–3 | ~1h 23m |
+| Phases 4–9 | ~1h 28m |
+| Refinements 1–4 (v0.4.0) | ~1h 55m |
+| Submission package (Turn 12) | ~2h 5m |
+| PDF presentation pipeline (Turn 13) | ~2h 12m |
+| Presentation polish + next steps (Turn 14) | ~2h 38m |
+| prompts.md audit update (Turn 15) | ~2h 39m |
+
+**Session start:** `2026-07-12T18:39:58+05:30` (epoch `1783861798`)
+
+---
+
 ## Turn 1 — 2026-07-12
 
 **Prompt:**
@@ -234,24 +255,6 @@ Dashboard v3 - Let's also use this opportunity to refine the theme and overall l
 
 ---
 
-## Elapsed Time Log
-
-| Milestone | Elapsed (from session start) |
-|-----------|------------------------------|
-| Session start (Turn 1) | 0m |
-| Step 1 scaffold | ~16m |
-| MVP complete (Steps 2–8) | ~1h 5m |
-| Refinement sprint (v0.2.0) | ~1h 15m |
-| Phases 0–1 (detection enhancements) | ~1h 20m |
-| Phases 2–3 | ~1h 23m |
-| Phases 4–9 | ~1h 28m |
-| Refinements 1–4 (v0.4.0) | ~1h 55m |
-| Submission package (Turn 12) | ~2h 5m |
-
-**Session start:** `2026-07-12T18:39:58+05:30` (epoch `1783861798`)
-
----
-
 ## Turn 12 — 2026-07-12
 
 **Prompt:**
@@ -268,3 +271,37 @@ The submission package requires the following items: (Ideally we should capture 
 [ ] Confirmation: All cloud resources decommissioned and accounts closed.
 
 **Response:** Browser verified on v0.4.0 (port 8001). Created PRESENTATION.md, SUBMISSION.md, screenshots, git init + public push.
+
+---
+
+## Turn 13 — 2026-07-12
+
+**Prompt:**
+
+Let's keep the md format for the presentation but also develop a pdf format with a better readability. Some elements especially charts (some text is cropped within boxes) and images (not fitting the container) are not rendering properly.
+
+**Response:** Built PDF pipeline (`scripts/build_presentation.py`, `docs/presentation/print.css`, mermaid-cli diagram PNGs, Playwright dashboard screenshots + PDF export). Generated `deck.html` and `SRE_Event_Watchdog_Presentation.pdf`.
+
+---
+
+## Turn 14 — 2026-07-12
+
+**Prompt:**
+
+PDF presentation is good but the html file needs margins on the left and right (width management) and let's also fix the issues I had mentioned earlier in the md version.
+
+Let's add a separate slide for the next steps if not already added. Let's refer to the Production Readiness Roadmap (post-build list of what should be done next for production) for this next steps slide. Some items may already be covered in our enhancements — filter those out. Once done, do a final git commit and push of the updated files.
+
+(Full Production Readiness Roadmap provided inline: MVP vs Production table, 12 upgrade areas — config/secrets, observability, reliability, API robustness, security, data layer, testing/CI, CI/CD, scalability, alerting quality, retention, GenAI cost — plus interview one-liners.)
+
+**Response:** Added HTML screen margins (`.deck` wrapper + `print.css`), fixed `PRESENTATION.md` (pre-rendered diagram PNGs, full-width screenshots), added Slide 15 (Production Readiness next steps, filtered), Slide 16 deliverables, README Production Readiness section. Rebuilt PDF; committed and pushed to `main` (`927b1eb`).
+
+---
+
+## Turn 15 — 2026-07-12
+
+**Prompt:**
+
+We need to add the final two turn prompts and their elapsed times as well. Also, move the Elapsed Time Log section from the bottom to the top of the file for easy reference.
+
+**Response:** Moved Elapsed Time Log to top of `prompts.md`; added Turns 13–15 with milestone entries.
